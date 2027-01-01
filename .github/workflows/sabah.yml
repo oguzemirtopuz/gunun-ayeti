@@ -11,3 +11,4 @@ jobs:
       - run: python bildirim.py
         env:
           NTFY_KONU: ${{ secrets.NTFY_KONU }}
+          UYGULAMA_URL: ${{ secrets.UYGULAMA_URL }}

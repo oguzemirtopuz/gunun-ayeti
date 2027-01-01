@@ -1,6 +1,7 @@
 """ntfy üzerinden telefona her gün sabah 07:00 bildirimi gönderir.
 
 Meal metnini anlam kaybı olmaması için kesinlikle kesmeden tam olarak gönderir.
+UYGULAMA_URL tanımlıysa bildirime dokununca PWA doğrudan açılır.
 """
 import json
 import os
@@ -19,6 +20,10 @@ veri = {
     "title": k["kaynak"],
     "message": mesaj,
 }
+
+uygulama_url = os.environ.get("UYGULAMA_URL", "").strip()
+if uygulama_url:
+    veri["click"] = uygulama_url
 
 simdi = datetime.now(TR)
 yedi = simdi.replace(hour=7, minute=0, second=0, microsecond=0)

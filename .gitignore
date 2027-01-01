@@ -1,0 +1,18 @@
+# Python önbellek dosyaları
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Kişisel veriler ve yerel ayarlar
+favoriler.json
+ayarlar.json
+
+# Ortam değişkenleri
+.env
+.env.*
+!.env.example
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db

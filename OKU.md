@@ -2,25 +2,23 @@
 
 ## Nasıl Çalışır?
 - `veri.json` içinde Kur'an'daki tüm ayetler (6.236 ayet) **Mushaf sırasıyla** bulunur.
-- Her gün sıradaki ayet gösterilir; hiçbir ayet 2. kez gelmez. Tüm ayetler bitince otomatik olarak en başa döner.
-- Telefon ve bilgisayar aynı gün aynı ayeti gösterir.
-- Beğendiğin ayetleri bilgisayar penceresinden **Favorilere Ekle** butonuyla `favoriler.json` içine kaydedebilirsin.
+- Başlangıç tarihi `2027-01-01` (`Fâtiha 1:1`); her gün sıradaki ayet gösterilir, bitince otomatik en başa döner.
+- Telefon bildirimi (`ntfy`), telefon web uygulaması (PWA) ve bilgisayar penceresi (`ekran.py`) **aynı ayeti** gösterir.
+- Hem bilgisayarda hem PWA'da **Gece Yeşili / Kâğıt** tema, **1 / 3 / 5 ayet**, **Önceki / Sonraki / Rastgele / Bugüne dön**, **Kopyala** ve **Favorilerim** bulunur.
 
 ## Bilgisayar
 1. Python kur (python.org), kurulumda "Add to PATH" işaretli olsun.
-2. Bu klasörde: `python veri_hazirla.py`
-3. Dene: `python ekran.py`
-4. Açılışa ekle: `python baslangica_ekle.py` (klasörü taşırsan tekrar çalıştır)
+2. Dene: `python ekran.py`
+3. Açılışa ekle: `python baslangica_ekle.py` (klasörü taşırsan tekrar çalıştır)
 
-## Telefon
-1. "ntfy" uygulamasını kur, tahmin edilmesi zor bir konu adına abone ol (ör. ayet-k7q2m9x4).
-   Konu adını bilen herkes okuyabilir.
-2. GitHub'da **private** bir repo aç, bu klasördeki her şeyi yükle (`veri.json` ve `.github` dahil).
-3. Repo > Settings > Secrets and variables > Actions > New repository secret:
-   ad `NTFY_KONU`, değer konu adın.
-4. Actions > Günün ayeti > Run workflow ile dene. 07:00'den önce çalıştırırsan bildirim **her gün** 07:00'ye ertelenir.
+## Telefon Bildirimi (`ntfy`)
+1. "ntfy" uygulamasını kur, tahmin edilmesi zor bir konu adına abone ol (uyku modunda anında teslimat açık, başka sunucu kapalı).
+2. GitHub Repo > Settings > Secrets and variables > Actions > New repository secret:
+   - `NTFY_KONU`: abone olduğun konu adı
+   - `UYGULAMA_URL` (isteğe bağlı): Vercel'de yayınladığın PWA adresi (bildirime dokununca uygulama açılır)
+3. Actions > Günün ayeti > Run workflow ile dene. Her gün 07:00'de bildirim düşer.
 
-## İçerik
-- Meal kaynağı: Diyanet (`tr.diyanet`). Elmalılı için `veri_hazirla.py` içinde `MEAL = "tr.yazir"` yapıp tekrar çalıştır.
-- Tefsir notu: `veri.json` içindeki `"tefsir"` alanına güvendiğin kaynaktan 2-3 cümle yazabilirsin.
-- Değişiklikten sonra `veri.json`'u repoya tekrar yükle, yoksa telefonla bilgisayar farklı ayet gösterir.
+## Telefon Uygulaması (PWA — Vercel ile Ücretsiz)
+1. [vercel.com](https://vercel.com) hesabında `oguzemirtopuz/gunun-ayeti` reposunu seçip **Deploy** et (ek ayar gerekmez).
+2. Verilen `https://...vercel.app` adresini telefondan açıp **Ana Ekrana Ekle** seç.
+3. Aynı adresi GitHub secret olarak `UYGULAMA_URL` adıyla eklersen sabah 07:00 bildirimine dokunduğunda doğrudan uygulama açılır.
