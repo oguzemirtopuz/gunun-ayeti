@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "17 1 * * *"   # her gün 04:17 (TR); bildirim 07:00'de düşer
   workflow_dispatch:       # elle deneme butonu
+
+permissions:
+  contents: write          # aylık canlı tutma commit'i için
+
 jobs:
   gonder:
     runs-on: ubuntu-latest
@@ -12,3 +16,16 @@ jobs:
         env:
           NTFY_KONU: ${{ secrets.NTFY_KONU }}
           UYGULAMA_URL: ${{ secrets.UYGULAMA_URL }}
+      - name: Aylık canlı tutma (60 gün kuralı koruması)
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then
+            date -u +%Y-%m-%d > .github/son_guncelleme.txt
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/son_guncelleme.txt
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: aylik workflow canli tutma guncellemesi [skip ci]"
+              git push
+            fi
+          fi
