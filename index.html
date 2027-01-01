@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#13211c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Günün Ayeti" />
+  <title>Günün Ayeti</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #13211c;
+      --bg-top: #0e1915;
+      --card: #1b2e27;
+      --border: #264037;
+      --fg: #f2efe6;
+      --sub: #8fa39b;
+      --accent: #8fbfa8;
+      --accent-fg: #10201a;
+      --fav: #d9b35f;
+      --fav-fg: #13211c;
+      --btn-bg: #1c3029;
+      --bar-bg: #213830;
+    }
+
+    body.kagit {
+      --bg: #f6f2e9;
+      --bg-top: #ebe4d6;
+      --card: #efe9dc;
+      --border: #d8cebc;
+      --fg: #232925;
+      --sub: #657068;
+      --accent: #2d5d4b;
+      --accent-fg: #ffffff;
+      --fav: #b8872f;
+      --fav-fg: #ffffff;
+      --btn-bg: #ebe4d6;
+      --bar-bg: #dfd6c4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      background: var(--bg-top);
+      border-bottom: 1px solid var(--border);
+      padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: inline-block;
+    }
+
+    .date-label {
+      font-size: 12px;
+      color: var(--sub);
+      font-weight: 400;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      background: var(--btn-bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { opacity: 0.88; }
+    button:active { opacity: 0.72; }
+    button.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    main {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 18px max(28px, env(safe-area-inset-bottom));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .verse-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .verse-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .verse-sub {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bar-bg);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .verse-body {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      line-height: 1.7;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 110px;
+      word-break: break-word;
+    }
+
+    .verse-ref {
+      display: inline-block;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--card);
+      border-radius: 5px;
+      padding: 2px 6px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .tefsir {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--sub);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+
+    .nav-bar, .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-fav.saved {
+      background: var(--fav);
+      color: var(--fav-fg);
+      border-color: var(--fav);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .fav-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fav-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fav-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fav);
+    }
+
+    .fav-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 15px;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .hidden { display: none !important; }
+
+    .empty {
+      color: var(--sub);
+      font-size: 14px;
+      padding: 20px 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--sub);
+      padding: 0 16px max(16px, env(safe-area-inset-bottom));
+    }
+
+    @media (max-width: 480px) {
+      .verse-body { font-size: 17px; }
+      .card { padding: 18px 15px; }
+      button { padding: 7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <span>Günün Ayeti</span>
+      <span id="dateLabel" class="date-label"></span>
+    </div>
+    <div class="top-actions">
+      <button id="btnTheme" title="Temayı değiştir">Kâğıt</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="controls-row">
+      <div class="pill-group" role="group" aria-label="Görünümler">
+        <button id="tabToday" class="active">Bugün</button>
+        <button id="tabFavs">Favoriler (<span id="favCountTop">0</span>)</button>
+      </div>
+      <div class="pill-group" role="group" aria-label="Günlük ayet sayısı">
+        <button class="count-btn" data-count="1">1 ayet</button>
+        <button class="count-btn" data-count="3">3 ayet</button>
+        <button class="count-btn" data-count="5">5 ayet</button>
+      </div>
+    </div>
+
+    <section id="viewToday" class="card">
+      <div class="verse-head">
+        <div>
+          <div id="verseTitle" class="verse-title">Yükleniyor…</div>
+          <div id="verseSub" class="verse-sub">Mushaf sırası</div>
+        </div>
+        <div id="progressLabel" class="progress-label"></div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+      </div>
+
+      <div id="verseBody" class="verse-body"></div>
+
+      <div class="divider"></div>
+
+      <div class="nav-bar">
+        <div class="pill-group">
+          <button id="btnPrev">← Önceki</button>
+          <button id="btnNext">Sonraki →</button>
+          <button id="btnRandom">Rastgele</button>
+          <button id="btnHome">Bugüne dön</button>
+        </div>
+        <button id="btnCopy">Kopyala</button>
+      </div>
+
+      <div class="action-bar">
+        <button id="btnFav" class="btn-fav">☆ Favorilere Ekle</button>
+        <button id="btnOpenFavs">Favorilerim</button>
+      </div>
+    </section>
+
+    <section id="viewFavs" class="card hidden">
+      <div class="verse-head">
+        <div id="favHeading" class="verse-title" style="color: var(--fav);">Favori Ayetlerim</div>
+        <button id="btnBackToday">Okumaya dön</button>
+      </div>
+      <div id="favList"></div>
+    </section>
+  </main>
+
+  <footer>
+    Çevrimdışı çalışır · Mushaf sırasıyla 6.236 ayet · Favoriler bu cihazda saklanır
+  </footer>
+
+  <script>
+    // ortak.py ile birebir aynı başlangıç tarihi (2027-01-01, UTC+3)
+    const BASLANGIC_UTC = Date.UTC(2027, 0, 1);
+    const STORAGE_FAVS = "gunun_ayeti_favoriler_v1";
+    const STORAGE_COUNT = "gunun_ayeti_sayi_v1";
+    const STORAGE_THEME = "gunun_ayeti_tema_v1";
+    const YEDEK = [{
+      kaynak: "Fâtiha 1:1",
+      meal: "Rahman ve Rahim olan Allah'ın adıyla:",
+      tefsir: "",
+    }];
+
+    let kayitlar = YEDEK;
+    let bugunIdx = 0;
+    let aktifIdx = 0;
+    let ayetSayisi = Number(localStorage.getItem(STORAGE_COUNT)) || 1;
+    if (![1, 3, 5].includes(ayetSayisi)) ayetSayisi = 1;
+    let aktifSekme = "today";
+
+    function bugunTrTarihi() {
+      const simdi = new Date();
+      const trMs = simdi.getTime() + (simdi.getTimezoneOffset() + 180) * 60000;
+      const tr = new Date(trMs);
+      return {
+        utcGece: Date.UTC(tr.getFullYear(), tr.getMonth(), tr.getDate()),
+        etiket: tr.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }),
+      };
+    }
+
+    function favorileriOku() {
+      try {
+        const ham = JSON.parse(localStorage.getItem(STORAGE_FAVS) || "[]");
+        return Array.isArray(ham) ? ham : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function favorileriYaz(liste) {
+      localStorage.setItem(STORAGE_FAVS, JSON.stringify(liste));
+    }
+
+    function dilimAl(basIdx, sayi) {
+      const n = kayitlar.length;
+      const sonuc = [];
+      for (let i = 0; i < sayi; i++) {
+        sonuc.push(kayitlar[((basIdx + i) % n + n) % n]);
+      }
+      return sonuc;
+    }
+
+    function kaynakBasligi(dilim) {
+      if (dilim.length === 1) return dilim[0].kaynak;
+      const ilk = dilim[0].kaynak;
+      const son = dilim[dilim.length - 1].kaynak;
+      const ilkSure = ilk.split(" ").slice(0, -1).join(" ");
+      const sonSure = son.split(" ").slice(0, -1).join(" ");
+      const sonAyetNo = son.split(":").pop();
+      return ilkSure === sonSure ? `${ilk}–${sonAyetNo}` : `${ilk} – ${son}`;
+    }
+
+    function guvenliMetin(el, metin) {
+      el.textContent = metin;
+    }
+
+    function ciz() {
+      const dilim = dilimAl(aktifIdx, ayetSayisi);
+      const baslik = kaynakBasligi(dilim);
+      const favlar = favorileriOku();
+      const favMi = favlar.some((f) => f.kaynak === baslik);
+
+      guvenliMetin(document.getElementById("verseTitle"), baslik);
+      guvenliMetin(
+        document.getElementById("verseSub"),
+        aktifIdx === bugunIdx
+          ? "Bugünün kaydı · Mushaf sırası"
+          : "Ek okuma · Bugünün sırasını değiştirmez"
+      );
+
+      const n = kayitlar.length;
+      const siraNo = ((aktifIdx % n) + n) % n + 1;
+      guvenliMetin(document.getElementById("progressLabel"), `${siraNo} / ${n} ayet`);
+      document.getElementById("progressFill").style.width = `${Math.max(1, (siraNo / n) * 100)}%`;
+
+      const govde = document.getElementById("verseBody");
+      govde.innerHTML = "";
+      dilim.forEach((a) => {
+        const p = document.createElement("p");
+        if (dilim.length > 1) {
+          const ref = document.createElement("span");
+          ref.className = "verse-ref";
+          ref.textContent = a.kaynak.split(" ").pop();
+          p.appendChild(ref);
+        }
+        p.appendChild(document.createTextNode(a.meal));
+        govde.appendChild(p);
+        if (a.tefsir) {
+          const t = document.createElement("div");
+          t.className = "tefsir";
+          t.textContent = a.tefsir;
+          govde.appendChild(t);
+        }
+      });
+
+      const btnFav = document.getElementById("btnFav");
+      btnFav.textContent = favMi ? "★ Favorilerden Çıkar" : "☆ Favorilere Ekle";
+      btnFav.classList.toggle("saved", favMi);
+
+      document.getElementById("favCountTop").textContent = String(favlar.length);
+      document.getElementById("btnOpenFavs").textContent = `Favorilerim (${favlar.length})`;
+
+      document.querySelectorAll(".count-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.count) === ayetSayisi);
+      });
+
+      const bugunAktif = aktifSekme === "today";
+      document.getElementById("viewToday").classList.toggle("hidden", !bugunAktif);
+      document.getElementById("viewFavs").classList.toggle("hidden", bugunAktif);
+      document.getElementById("tabToday").classList.toggle("active", bugunAktif);
+      document.getElementById("tabFavs").classList.toggle("active", !bugunAktif);
+      document.getElementById("btnHome").classList.toggle("hidden", aktifIdx === bugunIdx);
+
+      const favList = document.getElementById("favList");
+      document.getElementById("favHeading").textContent = `Favori Ayetlerim (${favlar.length})`;
+      favList.innerHTML = "";
+
+      if (!favlar.length) {
+        const bos = document.createElement("div");
+        bos.className = "empty";
+        bos.textContent = "Henüz favorilere eklenmiş bir ayet yok.";
+        favList.appendChild(bos);
+        return;
+      }
+
+      favlar.forEach((item, i) => {
+        const kart = document.createElement("div");
+        kart.className = "fav-item";
+
+        const ust = document.createElement("div");
+        ust.className = "fav-head";
+        const bas = document.createElement("span");
+        bas.className = "fav-title";
+        bas.textContent = item.kaynak;
+
+        const aks = document.createElement("div");
+        aks.className = "pill-group";
+        const kopyaBtn = document.createElement("button");
+        kopyaBtn.textContent = "Kopyala";
+        kopyaBtn.onclick = () => {
+          panoyaKopyala(`${item.kaynak}\n${item.meal}`, kopyaBtn);
+        };
+        const silBtn = document.createElement("button");
+        silBtn.textContent = "Çıkar";
+        silBtn.onclick = () => {
+          const guncel = favorileriOku();
+          guncel.splice(i, 1);
+          favorileriYaz(guncel);
+          ciz();
+        };
+        aks.append(kopyaBtn, silBtn);
+        ust.append(bas, aks);
+
+        const metin = document.createElement("div");
+        metin.className = "fav-text";
+        metin.textContent = item.meal;
+
+        kart.append(ust, metin);
+        favList.appendChild(kart);
+      });
+    }
+
+    function panoyaKopyala(metin, btn) {
+      const eski = btn.textContent;
+      const tamam = () => {
+        btn.textContent = "Kopyalandı";
+        setTimeout(() => { btn.textContent = eski; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(metin).then(tamam).catch(tamam);
+      } else {
+        tamam();
+      }
+    }
+
+    function temaUygula(tema) {
+      const kagit = tema === "kagit";
+      document.body.classList.toggle("kagit", kagit);
+      document.getElementById("btnTheme").textContent = kagit ? "Gece Yeşili" : "Kâğıt";
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", kagit ? "#f6f2e9" : "#13211c");
+      localStorage.setItem(STORAGE_THEME, tema);
+    }
+
+    document.getElementById("btnTheme").onclick = () => {
+      const mevcut = localStorage.getItem(STORAGE_THEME) === "kagit" ? "gece" : "kagit";
+      temaUygula(mevcut);
+    };
+
+    document.querySelectorAll(".count-btn").forEach((b) => {
+      b.onclick = () => {
+        ayetSayisi = Number(b.dataset.count);
+        localStorage.setItem(STORAGE_COUNT, String(ayetSayisi));
+        ciz();
+      };
+    });
+
+    document.getElementById("btnPrev").onclick = () => {
+      aktifIdx = (aktifIdx - ayetSayisi + kayitlar.length) % kayitlar.length;
+      ciz();
+    };
+    document.getElementById("btnNext").onclick = () => {
+      aktifIdx = (aktifIdx + ayetSayisi) % kayitlar.length;
+      ciz();
+    };
+    document.getElementById("btnRandom").onclick = () => {
+      aktifIdx = Math.floor(Math.random() * kayitlar.length);
+      ciz();
+    };
+    document.getElementById("btnHome").onclick = () => {
+      aktifIdx = bugunIdx;
+      ciz();
+    };
+    document.getElementById("btnCopy").onclick = (e) => {
+      const dilim = dilimAl(aktifIdx, ayetSayisi);
+      const metin = `${kaynakBasligi(dilim)}\n` + dilim.map((a) => `${a.kaynak.split(" ").pop()} ${a.meal}`).join("\n");
+      panoyaKopyala(metin, e.currentTarget);
+    };
+    document.getElementById("btnFav").onclick = () => {
+      const dilim = dilimAl(aktifIdx, ayetSayisi);
+      const baslik = kaynakBasligi(dilim);
+      const meal = dilim.length === 1
+        ? dilim[0].meal
+        : dilim.map((a) => `${a.kaynak.split(" ").pop()} ${a.meal}`).join(" ");
+      const liste = favorileriOku();
+      const idx = liste.findIndex((f) => f.kaynak === baslik);
+      if (idx >= 0) liste.splice(idx, 1);
+      else liste.push({ kaynak: baslik, meal });
+      favorileriYaz(liste);
+      ciz();
+    };
+
+    document.getElementById("tabToday").onclick = () => { aktifSekme = "today"; ciz(); };
+    document.getElementById("tabFavs").onclick = () => { aktifSekme = "favs"; ciz(); };
+    document.getElementById("btnOpenFavs").onclick = () => { aktifSekme = "favs"; ciz(); };
+    document.getElementById("btnBackToday").onclick = () => { aktifSekme = "today"; ciz(); };
+
+    async function baslat() {
+      temaUygula(localStorage.getItem(STORAGE_THEME) || "gece");
+      const tr = bugunTrTarihi();
+      document.getElementById("dateLabel").textContent = tr.etiket;
+
+      try {
+        const yanit = await fetch("./veri.json");
+        if (!yanit.ok) throw new Error("Veri alınamadı");
+        const veri = await yanit.json();
+        if (Array.isArray(veri) && veri.length > 0) {
+          kayitlar = veri;
+        }
+      } catch {
+        // Çevrimdışı yedek kayıt kullanılır
+        kayitlar = YEDEK;
+      }
+
+      const fark = Math.floor((tr.utcGece - BASLANGIC_UTC) / 86400000);
+      bugunIdx = ((fark % kayitlar.length) + kayitlar.length) % kayitlar.length;
+      aktifIdx = bugunIdx;
+      ciz();
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    }
+
+    baslat();
+  </script>
+</body>
+</html>
